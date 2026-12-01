@@ -1,0 +1,35 @@
+/* MoxKit shared widget styles. Each widget also loads assets/css/widgets/<widget>.css. */
+.moxkit-root{--moxkit-accent:#635bff;--moxkit-ink:#182230;--moxkit-muted:#596579;--moxkit-line:#e4e7ec;box-sizing:border-box;color:var(--moxkit-ink);line-height:1.6;overflow-wrap:anywhere}
+.moxkit-root *,.moxkit-root *::before,.moxkit-root *::after{box-sizing:border-box}
+.moxkit-root a{text-decoration:none;transition:color .2s,background-color .2s,border-color .2s,transform .2s}
+.moxkit-root a:focus-visible,.moxkit-root button:focus-visible,.moxkit-root summary:focus-visible{outline:3px solid var(--moxkit-accent);outline-offset:4px}
+.moxkit-root img{max-width:100%;height:auto;display:block}
+.moxkit-root .moxkit-icon{display:inline-flex;align-items:center;justify-content:center;line-height:1;flex-shrink:0}
+.moxkit-icon svg{width:1em;height:1em;fill:currentColor}
+.moxkit-root .moxkit-eyebrow{font-size:12px;line-height:1.5;font-weight:700;letter-spacing:.14em;margin:0 0 14px;color:var(--moxkit-accent)}
+.moxkit-root .moxkit-description{font-size:16px;color:var(--moxkit-muted);margin:0 0 24px;line-height:1.75}
+.moxkit-root .moxkit-card-title{font-size:28px;line-height:1.25;letter-spacing:-.025em;margin:0 0 14px;font-weight:700;color:inherit}
+.moxkit-root .moxkit-button{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;gap:10px;padding:14px 24px;border:1px solid transparent;border-radius:9px;background:#635bff;color:#fff;font-size:15px;font-weight:600;line-height:1.4;text-align:center;cursor:pointer;white-space:normal}
+.moxkit-root .moxkit-button:is(:hover,:focus-visible){background:#4d43de;color:#fff}
+.moxkit-effect--lift .moxkit-button:hover{transform:translateY(-3px)}
+.moxkit-effect--grow .moxkit-button:hover{transform:scale(1.04)}
+.moxkit-root .moxkit-text-link{display:inline-block;color:var(--moxkit-accent);font-weight:600;text-underline-offset:4px}
+.moxkit-root .moxkit-text-link:is(:hover,:focus-visible){color:#4338ca;text-decoration:underline}
+.moxkit-card{padding:32px;border:1px solid var(--moxkit-line);border-radius:18px;background:#fff}
+.moxkit-empty{padding:40px 24px;border:1px dashed #a6aebd;border-radius:12px;text-align:center;background:#f8f9fc}
+.moxkit-person-name{font-size:15px;font-weight:700}
+.moxkit-sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.moxkit-layout{margin:0}
+.moxkit-layout #moxkit-main{min-height:40vh}
+.moxkit-fallback-header,.moxkit-fallback-footer{padding:24px 5%;font-size:16px}
+.moxkit-fallback-header a{font-weight:700;font-size:24px;color:inherit;text-decoration:none}
+.moxkit-skip-link{position:fixed;top:-200px;left:16px;padding:12px 20px;z-index:100000;background:#fff;color:#182230;border:2px solid #635bff}
+.moxkit-skip-link:focus{top:40px}
+@media(max-width:767px){
+ .moxkit-card{padding:24px}
+}
+@media(prefers-reduced-motion:reduce){
+ .moxkit-root *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+ .moxkit-root .moxkit-button:hover{transform:none}
+}
+.moxkit-navmenu-empty{margin:0;color:#697386}

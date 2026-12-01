@@ -1,0 +1,100 @@
+/* MoxKit portfolio showcase. One picture per project, stacked behind a grid of project columns; the active
+   project's picture shows and its column comes forward. Designs only set variables (--…-d defaults and the
+   active colors), so every style control wins over them. The box is contained: what moves inside it never
+   makes the browser lay out or repaint the rest of the page. */
+.elementor-widget-moxkit-portfolio-showcase:not(.elementor-widget__width-auto,.elementor-widget__width-initial){width:100%}
+.moxkit-pfs{--moxkit-pfs-h:640px;--moxkit-pfs-dur:700ms;--moxkit-pfs-ease:cubic-bezier(.2,.7,.2,1);--moxkit-pfs-div-w:1px;--moxkit-pfs-div-c:rgba(255,255,255,.32);--moxkit-pfs-accent:var(--moxkit-accent,#b8893b);
+--moxkit-pfs-title-on:#fff;--moxkit-pfs-sub-on:var(--moxkit-pfs-accent);--moxkit-pfs-desc-on:rgba(255,255,255,.9);--moxkit-pfs-icon-on:var(--moxkit-pfs-accent);
+position:relative;isolation:isolate;display:block;height:var(--moxkit-pfs-h);overflow:hidden;contain:layout paint;background:#1c1d21;color:#fff}
+
+/* ---- Pictures. The active one sits on top; the one it replaces stays under it until the change is done. ---- */
+.moxkit-pfs-media{position:absolute;z-index:-2;inset:0}
+.moxkit-pfs-slide{position:absolute;z-index:0;inset:0;opacity:0;transition:opacity var(--moxkit-pfs-dur) ease,transform calc(var(--moxkit-pfs-dur) * 1.6) var(--moxkit-pfs-ease),filter var(--moxkit-pfs-dur) ease,clip-path var(--moxkit-pfs-dur) cubic-bezier(.7,0,.2,1)}
+.moxkit-pfs-slide.is-prev{z-index:1;opacity:1}
+.moxkit-pfs-slide.is-active{z-index:2;opacity:1}
+.moxkit-pfs .moxkit-pfs-slide img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;border-radius:0}
+.moxkit-pfs[data-effect=zoom] .moxkit-pfs-slide{transform:scale(1.08)}
+/* A small blur: the filter is redrawn on every frame of the change, and its cost grows with the radius. */
+.moxkit-pfs[data-effect=blur] .moxkit-pfs-slide{filter:blur(8px)}
+/* Slide and Wipe come in from the side the pointer moves to (widgets.js sets data-dir). A waiting picture
+   takes its start place at once, so a change of direction never plays backwards. */
+.moxkit-pfs[data-effect=slide] .moxkit-pfs-slide{transform:translateX(7%)}
+.moxkit-pfs[data-effect=slide][data-dir=prev] .moxkit-pfs-slide{transform:translateX(-7%)}
+.moxkit-pfs[data-effect=wipe] .moxkit-pfs-slide{opacity:1;clip-path:inset(0 100% 0 0)}
+.moxkit-pfs[data-effect=wipe][data-dir=prev] .moxkit-pfs-slide{clip-path:inset(0 0 0 100%)}
+.moxkit-pfs:is([data-effect=slide],[data-effect=wipe]) .moxkit-pfs-slide:not(.is-active,.is-prev){transition:none}
+/* Same weight as the direction rules above, and later, so the shown pictures always sit in place. */
+.moxkit-pfs[data-effect] .moxkit-pfs-slide:is(.is-active,.is-prev){transform:none;filter:none;clip-path:inset(0)}
+.moxkit-pfs-overlay{position:absolute;z-index:-1;inset:0;background:var(--moxkit-pfs-overlay,var(--moxkit-pfs-overlay-d,rgba(12,12,14,.22)));pointer-events:none}
+
+/* ---- Columns. Each draws a line on its start and top edges; the grid is shifted by one line so the outer edges stay clean. ---- */
+.moxkit-pfs-items{position:absolute;inset:calc(var(--moxkit-pfs-div-w) * -1) 0 0 calc(var(--moxkit-pfs-div-w) * -1);display:grid;grid-template-columns:repeat(var(--moxkit-pfs-cols,var(--moxkit-pfs-count,4)),minmax(0,1fr));grid-auto-rows:1fr}
+[dir=rtl] .moxkit-pfs-items{inset:calc(var(--moxkit-pfs-div-w) * -1) calc(var(--moxkit-pfs-div-w) * -1) 0 0}
+.moxkit-pfs-item{position:relative;display:flex;flex-direction:column;justify-content:var(--moxkit-pfs-justify,var(--moxkit-pfs-justify-d,flex-start));min-width:0;overflow:hidden;border:0 solid var(--moxkit-pfs-div-c);border-inline-start-width:var(--moxkit-pfs-div-w);border-top-width:var(--moxkit-pfs-div-w);background-color:var(--moxkit-pfs-col-n,var(--moxkit-pfs-col-n-d,transparent));text-align:var(--moxkit-pfs-align,var(--moxkit-pfs-align-d,center));cursor:pointer;outline:none;transition:background-color var(--moxkit-pfs-dur) ease}
+.moxkit-pfs-item.is-active{background-color:var(--moxkit-pfs-col-a,var(--moxkit-pfs-col-a-d,transparent))}
+.moxkit-pfs-panel{padding:40px 24px;background-color:transparent;text-shadow:0 1px 14px rgba(0,0,0,.35);transition:background-color calc(var(--moxkit-pfs-dur) * .6) ease}
+.moxkit-pfs-item.is-active .moxkit-pfs-panel{background-color:var(--moxkit-pfs-panel-on,transparent)}
+.moxkit-pfs-icon{margin:0 0 14px;font-size:32px;line-height:1;color:#fff;transition:color calc(var(--moxkit-pfs-dur) * .6) ease}
+.moxkit-pfs-subtitle{margin:0 0 8px;font-size:13px;font-weight:700;line-height:1.5;letter-spacing:.18em;text-transform:uppercase;color:#fff;overflow-wrap:break-word}
+.moxkit-pfs-title{margin:0;font-size:24px;font-weight:600;line-height:1.25;color:#fff;overflow-wrap:break-word}
+.moxkit-pfs .moxkit-pfs-desc{margin:0;max-width:none;font-size:15px;line-height:1.6;color:rgba(255,255,255,.85)}
+.moxkit-pfs :is(.moxkit-pfs-subtitle,.moxkit-pfs-title,.moxkit-pfs-desc){transition:color calc(var(--moxkit-pfs-dur) * .6) ease}
+.moxkit-pfs-item.is-active .moxkit-pfs-icon{color:var(--moxkit-pfs-icon-on)}
+.moxkit-pfs-item.is-active .moxkit-pfs-subtitle{color:var(--moxkit-pfs-sub-on)}
+.moxkit-pfs-item.is-active .moxkit-pfs-title{color:var(--moxkit-pfs-title-on)}
+.moxkit-pfs-item.is-active .moxkit-pfs-desc{color:var(--moxkit-pfs-desc-on)}
+/* A copy of the link covers the whole column (the title link is the one keyboards reach); the arrow slides in
+   beside the title of the active project. */
+.moxkit-pfs .moxkit-pfs-link,.moxkit-pfs .moxkit-pfs-link:is(:hover,:focus){color:inherit;text-decoration:none}
+.moxkit-pfs .moxkit-pfs-hit{position:absolute;z-index:1;inset:0}
+.moxkit-pfs-item:is(:focus-visible,:has(.moxkit-pfs-link:focus-visible)){box-shadow:inset 0 0 0 3px var(--moxkit-pfs-accent)}
+.moxkit-pfs-link:focus-visible{outline:none}
+.moxkit-pfs-go{display:inline-flex;width:.8em;height:.8em;margin-inline-start:.4em;vertical-align:-.06em;opacity:0;transform:translateX(-8px);transition:opacity .3s ease,transform var(--moxkit-pfs-dur) var(--moxkit-pfs-ease)}
+.moxkit-pfs-go svg{width:100%;height:100%}
+.moxkit-pfs-item.is-active .moxkit-pfs-go{opacity:1;transform:none}
+[dir=rtl] .moxkit-pfs-go svg{transform:scaleX(-1)}
+/* Description: a collapsing row (grid 0fr to 1fr) that opens on the active project. */
+.moxkit-pfs-more{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows var(--moxkit-pfs-dur) var(--moxkit-pfs-ease),opacity var(--moxkit-pfs-dur) ease}
+.moxkit-pfs-more-inner{min-height:0;overflow:hidden}
+.moxkit-pfs-more-inner>.moxkit-pfs-desc{padding-top:12px}
+.moxkit-pfs-item.is-active .moxkit-pfs-more{grid-template-rows:1fr;opacity:1}
+
+/* ---- Text of the active project: each line comes in a moment after the one above. ---- */
+.moxkit-pfs:not([data-text=none]) .moxkit-pfs-item.is-active .moxkit-pfs-panel>*{animation:moxkit-pfs-text calc(var(--moxkit-pfs-dur) * .9) var(--moxkit-pfs-ease) backwards}
+.moxkit-pfs-item.is-active .moxkit-pfs-panel>:nth-child(2){animation-delay:calc(var(--moxkit-pfs-dur) * .08)}
+.moxkit-pfs-item.is-active .moxkit-pfs-panel>:nth-child(3){animation-delay:calc(var(--moxkit-pfs-dur) * .16)}
+.moxkit-pfs-item.is-active .moxkit-pfs-panel>:nth-child(4){animation-delay:calc(var(--moxkit-pfs-dur) * .24)}
+.moxkit-pfs[data-text=rise]{--moxkit-pfs-from:translateY(16px)}
+.moxkit-pfs[data-text=blur]{--moxkit-pfs-from-filter:blur(8px)}
+.moxkit-pfs[data-text=mask]{--moxkit-pfs-from:translateY(40%);--moxkit-pfs-from-clip:inset(100% 0 0 0)}
+/* Backwards fill: the start state covers the delay, and nothing stays on the text once it has arrived. */
+@keyframes moxkit-pfs-text{from{opacity:0;transform:var(--moxkit-pfs-from,none);filter:var(--moxkit-pfs-from-filter,none);clip-path:var(--moxkit-pfs-from-clip,inset(-50% -50% -50% -50%))}
+to{opacity:1;transform:none;filter:none;clip-path:inset(-50% -50% -50% -50%)}
+}
+
+/* ---- Designs ---- */
+/* Panel: a solid panel opens on the active project, with dark text. */
+.moxkit-pfs[data-design=panel]{--moxkit-pfs-panel-on:#fff;--moxkit-pfs-title-on:#15171c;--moxkit-pfs-desc-on:#4b5160}
+.moxkit-pfs[data-design=panel] .moxkit-pfs-item.is-active .moxkit-pfs-panel{text-shadow:none}
+/* Spotlight: the other columns go dark; the text sits at the bottom. */
+.moxkit-pfs[data-design=spotlight]{--moxkit-pfs-col-n-d:rgba(8,9,12,.62);--moxkit-pfs-overlay-d:linear-gradient(to top,rgba(8,9,12,.55),transparent 55%);--moxkit-pfs-justify-d:flex-end;--moxkit-pfs-align-d:left}
+/* Frosted columns: the other columns are blurred, the active one is sharp. The blur sits on a layer under the
+   text that only fades; animating the blur radius itself would redraw the blur of every column on every frame. */
+.moxkit-pfs[data-design=glass]{--moxkit-pfs-col-n-d:rgba(255,255,255,.08);--moxkit-pfs-overlay-d:rgba(12,12,14,.12);--moxkit-pfs-justify-d:center}
+.moxkit-pfs[data-design=glass] .moxkit-pfs-item::before{content:"";position:absolute;z-index:-1;inset:0;-webkit-backdrop-filter:blur(var(--moxkit-pfs-blur,10px));backdrop-filter:blur(var(--moxkit-pfs-blur,10px));transition:opacity var(--moxkit-pfs-dur) ease;pointer-events:none}
+.moxkit-pfs[data-design=glass] .moxkit-pfs-item.is-active::before{opacity:0}
+/* Accent line: a line grows across the active column, from the side the pointer came from. */
+.moxkit-pfs[data-design=line]{--moxkit-pfs-overlay-d:linear-gradient(to top,rgba(8,9,12,.6),rgba(8,9,12,.08) 60%);--moxkit-pfs-justify-d:flex-end;--moxkit-pfs-align-d:left}
+.moxkit-pfs[data-design=line] .moxkit-pfs-item::before{content:"";position:absolute;z-index:2;inset:0 0 auto 0;height:var(--moxkit-pfs-bar,4px);background:var(--moxkit-pfs-bar-c,var(--moxkit-pfs-accent));transform:scaleX(0);transform-origin:var(--moxkit-pfs-bar-from,left);transition:transform var(--moxkit-pfs-dur) var(--moxkit-pfs-ease);pointer-events:none}
+.moxkit-pfs[data-design=line][data-line=bottom] .moxkit-pfs-item::before{inset:auto 0 0 0}
+.moxkit-pfs[data-design=line][data-dir=prev]{--moxkit-pfs-bar-from:right}
+.moxkit-pfs[data-design=line] .moxkit-pfs-item.is-active::before{transform:none}
+/* Expanding columns: while all projects fit in one row (widgets.js adds .is-row) the columns are flex items and the
+   active one grows; flex-grow animates everywhere, where grid tracks do not. */
+.moxkit-pfs[data-design=expand]{--moxkit-pfs-overlay-d:linear-gradient(to top,rgba(8,9,12,.6),rgba(8,9,12,.06) 60%);--moxkit-pfs-justify-d:flex-end;--moxkit-pfs-align-d:left}
+.moxkit-pfs[data-design=expand].is-row .moxkit-pfs-items{display:flex}
+.moxkit-pfs[data-design=expand].is-row .moxkit-pfs-item{flex:1 1 0;contain:layout paint;transition:flex-grow var(--moxkit-pfs-dur) var(--moxkit-pfs-ease),background-color var(--moxkit-pfs-dur) ease}
+.moxkit-pfs[data-design=expand].is-row .moxkit-pfs-item.is-active{flex-grow:var(--moxkit-pfs-grow,2.4)}
+.moxkit-pfs[data-design=expand] .moxkit-pfs-item:not(.is-active) .moxkit-pfs-subtitle{opacity:.8}
+
+@media(prefers-reduced-motion:reduce){.moxkit-pfs *,.moxkit-pfs *::before{transition:none!important;animation:none!important}}

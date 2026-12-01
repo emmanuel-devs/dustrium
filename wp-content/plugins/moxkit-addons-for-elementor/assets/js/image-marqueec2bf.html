@@ -1,0 +1,113 @@
+/* MoxKit Image Marquee, Arc shape: images travel along a circular arc. The straight marquee is CSS-only. */
+(() => {
+  'use strict';
+  const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const editing = () => !!(window.elementorFrontend && window.elementorFrontend.isEditMode && window.elementorFrontend.isEditMode());
+  const active = new Set();
+  let frame = 0, last = 0, ticks = 0;
+
+  const number = (styles, name, fallback) => {
+    const value = parseFloat(styles.getPropertyValue(name));
+    return Number.isFinite(value) ? value : fallback;
+  };
+
+  // Everything read from the page happens here, never inside the frame loop.
+  function measure(state) {
+    const styles = getComputedStyle(state.root);
+    const group = state.track.querySelector('.moxkit-imarquee-group');
+    state.width = state.viewport.clientWidth;
+    state.half = group ? group.offsetWidth : 0;
+    state.duration = Math.max(1, parseFloat(getComputedStyle(state.track).animationDuration) || 25);
+    state.reverse = state.root.classList.contains('moxkit-imarquee--reverse');
+    state.rotate = state.root.getAttribute('data-arc-rotate') === 'yes';
+    state.edgeScale = Math.max(0.1, number(styles, '--moxkit-imarquee-arc-scale', 1));
+    state.edgeFade = Math.max(0, Math.min(1, number(styles, '--moxkit-imarquee-arc-fade', 1)));
+    // The arc is the circle through both ends of the viewport and a point `depth` away from their line.
+    const limit = state.width / 2;
+    const depth = Math.max(-limit, Math.min(limit, number(styles, '--moxkit-imarquee-arc', 120)));
+    state.sign = depth < 0 ? -1 : 1;
+    state.depth = Math.abs(depth);
+    state.radius = state.depth >= 1 ? (limit * limit + state.depth * state.depth) / (2 * state.depth) : 0;
+    let widest = 0;
+    state.cells = Array.from(state.track.querySelectorAll('.moxkit-imarquee-item')).map(el => {
+      widest = Math.max(widest, el.offsetWidth);
+      return { el, center: el.offsetLeft + el.offsetWidth / 2 };
+    });
+    // Room for the ends of the arc, plus the corners of tilted images.
+    const tilt = state.rotate && state.radius ? Math.ceil(widest / 2 * Math.min(1, limit / state.radius)) : 0;
+    const room = Math.ceil(state.depth) + tilt;
+    state.viewport.style.paddingBottom = (state.sign > 0 ? room : tilt) + 'px';
+    state.viewport.style.paddingTop = (state.sign > 0 ? tilt : room) + 'px';
+  }
+
+  function draw(state) {
+    if (!state.half) return;
+    const shift = state.reverse ? state.half - state.pos : state.pos;
+    state.track.style.transform = 'translate3d(' + (-shift).toFixed(2) + 'px,0,0)';
+    const limit = state.width / 2, radius = state.radius;
+    for (const cell of state.cells) {
+      const dx = cell.center - shift - limit;
+      let y = 0, angle = 0;
+      if (radius) {
+        const x = Math.max(-radius * 0.98, Math.min(radius * 0.98, dx));
+        y = state.sign * (radius - Math.sqrt(radius * radius - x * x));
+        if (state.rotate) angle = state.sign * Math.asin(x / radius) * 180 / Math.PI;
+      }
+      const t = limit ? Math.min(1, Math.abs(dx) / limit) : 0;
+      const scale = 1 + (state.edgeScale - 1) * t;
+      cell.el.style.transform = 'translate3d(0,' + y.toFixed(2) + 'px,0) rotate(' + angle.toFixed(2) + 'deg) scale(' + scale.toFixed(3) + ')';
+      cell.el.style.opacity = (1 + (state.edgeFade - 1) * t).toFixed(3);
+    }
+  }
+
+  function tick(now) {
+    const dt = Math.min(100, now - (last || now));
+    last = now;
+    ticks++;
+    active.forEach(state => {
+      if (!state.root.isConnected) { active.delete(state); return; }
+      // In the editor, style controls change the CSS without rendering the widget again.
+      if (state.editing && ticks % 30 === 0) measure(state);
+      if (!state.visible) return;
+      if (!state.paused && !reduceMotion && state.half) state.pos = (state.pos + dt / 1000 * state.half / state.duration) % state.half;
+      draw(state);
+    });
+    frame = active.size ? requestAnimationFrame(tick) : 0;
+  }
+
+  const visibility = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    entries.forEach(entry => { if (entry.target.moxkitArc) entry.target.moxkitArc.visible = entry.isIntersecting; });
+  }, { rootMargin: '100px 0px' }) : null;
+  const resized = 'ResizeObserver' in window ? new ResizeObserver(entries => {
+    entries.forEach(entry => { const state = entry.target.parentElement && entry.target.parentElement.moxkitArc; if (state) { measure(state); draw(state); } });
+  }) : null;
+
+  function init(scope) {
+    (scope || document).querySelectorAll('.moxkit-imarquee--arc').forEach(root => {
+      if (root.moxkitArc) return;
+      const viewport = root.querySelector('.moxkit-imarquee-viewport');
+      const track = root.querySelector('.moxkit-imarquee-track');
+      if (!viewport || !track) return;
+      const state = root.moxkitArc = { root, viewport, track, cells: [], pos: 0, paused: false, visible: true, editing: editing() };
+      root.classList.add('is-arc-ready');
+      measure(state);
+      draw(state);
+      if (root.getAttribute('data-pause') === 'yes') {
+        root.addEventListener('pointerenter', () => { state.paused = true; });
+        root.addEventListener('pointerleave', () => { state.paused = false; });
+      }
+      // Image sizes are only known once the files have loaded.
+      track.addEventListener('load', () => { measure(state); draw(state); }, true);
+      if (visibility) visibility.observe(root);
+      if (resized) resized.observe(viewport);
+      active.add(state);
+    });
+    if (!frame && active.size) { last = 0; frame = requestAnimationFrame(tick); }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => init());
+  else init();
+  const register = () => window.elementorFrontend.hooks.addAction('frontend/element_ready/moxkit-image-marquee.default', scope => init(scope[0]));
+  if (window.elementorFrontend && window.elementorFrontend.hooks) register();
+  else if (window.jQuery) window.jQuery(window).on('elementor/frontend/init', register);
+})();
